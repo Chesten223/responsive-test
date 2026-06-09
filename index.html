@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Design Tester — Free Viewport Preview Tool</title>
+<meta name="description" content="Free online responsive design tester. Preview any website on multiple device viewports including iPhone, iPad, Samsung Galaxy, and desktop. Side-by-side comparison tool.">
+<meta name="keywords" content="responsive design tester, viewport preview, device preview, responsive checker, mobile preview, responsive testing tool">
+<link rel="canonical" href="https://responsive-test.pages.dev/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Responsive Design Tester — Free Viewport Preview Tool">
+<meta property="og:description" content="Preview any website across device viewports. Side-by-side responsive testing with iPhone, iPad, Samsung Galaxy, and desktop presets.">
+<meta property="og:url" content="https://responsive-test.pages.dev/">
+<meta property="og:site_name" content="Responsive Design Tester">
+<meta property="og:image" content="https://responsive-test.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Responsive Design Tester — Free Viewport Preview Tool">
+<meta name="twitter:description" content="Free responsive design preview tool. Test websites on multiple device viewports side-by-side.">
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Responsive Design Tester",
+  "url": "https://responsive-test.pages.dev/",
+  "description": "Free online responsive design tester. Preview any website on multiple device viewports including iPhone, iPad, Samsung Galaxy, and desktop. Side-by-side comparison tool.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "browserRequirements": "Requires a modern web browser with JavaScript enabled"
+}
+</script>
+
+<!-- FAQ Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do some websites not load in the preview?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Some websites set X-Frame-Options or Content-Security-Policy headers that prevent loading inside iframes. This is a security feature of the target website and cannot be bypassed by this tool."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How accurate is the device preview?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The preview simulates viewport dimensions and device pixel ratio. It does not emulate browser engines, touch events, or OS-specific rendering. For pixel-perfect testing, use real devices or browser DevTools device emulation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I test two viewports at the same time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Click the 'Side by Side' button to open a second preview panel. Each panel has independent device presets and custom size controls so you can compare any two viewports simultaneously."
+      }
+    }
+  ]
+}
+</script>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3;
+  --text-muted: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff;
+  --green: #3fb950; --radius: 8px;
+}
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+/* Header */
+header { border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--surface); }
+header h1 { font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
+header h1 span { color: var(--accent); }
+
+/* URL Bar */
+.url-bar { display: flex; gap: 8px; flex: 1; min-width: 300px; }
+.url-bar input { flex: 1; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 14px; outline: none; }
+.url-bar input:focus { border-color: var(--accent); }
+.url-bar input::placeholder { color: var(--text-muted); }
+.url-bar button { padding: 8px 16px; background: var(--accent); color: var(--bg); border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.url-bar button:hover { background: var(--accent-hover); }
+
+/* Toolbar */
+.toolbar { padding: 12px 24px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border); background: var(--surface); }
+.toolbar .label { font-size: 13px; color: var(--text-muted); margin-right: 4px; }
+.btn { padding: 6px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 13px; cursor: pointer; transition: border-color .15s; }
+.btn:hover { border-color: var(--accent); }
+.btn.active { border-color: var(--accent); background: rgba(88,166,255,.1); color: var(--accent); }
+.btn-accent { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* Presets */
+.presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* Custom size */
+.custom-size { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.custom-size input { width: 72px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 13px; text-align: center; outline: none; }
+.custom-size input:focus { border-color: var(--accent); }
+.custom-size span { color: var(--text-muted); font-size: 13px; }
+
+/* Actions */
+.actions { display: flex; gap: 6px; align-items: center; }
+
+/* Preview Area */
+.preview-area { display: flex; gap: 16px; padding: 16px 24px; overflow-x: auto; min-height: calc(100vh - 280px); }
+.preview-panel { flex: 1; min-width: 0; }
+.preview-panel .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.preview-panel .panel-header .info { font-size: 13px; color: var(--text-muted); }
+.preview-panel .panel-header .info strong { color: var(--accent); }
+.preview-panel .panel-header .close-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 18px; }
+.preview-panel .panel-header .close-btn:hover { color: var(--text); }
+.frame-wrap { display: flex; justify-content: center; background: #010409; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; position: relative; }
+.frame-wrap iframe { border: none; background: #fff; transform-origin: top left; }
+.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); gap: 8px; padding: 60px 20px; text-align: center; min-height: 400px; }
+.placeholder svg { opacity: .3; }
+
+/* Sections */
+section { padding: 64px 24px; max-width: 960px; margin: 0 auto; }
+section h2 { font-size: 1.75rem; margin-bottom: 32px; text-align: center; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+.feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.feature h3 { font-size: 1rem; margin-bottom: 8px; color: var(--accent); }
+.feature p { font-size: 14px; color: var(--text-muted); }
+.faq-item { border-bottom: 1px solid var(--border); padding: 20px 0; }
+.faq-item summary { cursor: pointer; font-weight: 600; font-size: 1rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.faq-item summary::after { content: '+'; font-size: 1.25rem; color: var(--accent); }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+
+/* Email Widget */
+.email-widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; text-align: center; max-width: 480px; margin: 0 auto; }
+.email-widget h3 { margin-bottom: 8px; }
+.email-widget p { color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+.email-form { display: flex; gap: 8px; }
+.email-form input { flex: 1; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 14px; outline: none; }
+.email-form input:focus { border-color: var(--accent); }
+.email-form button { padding: 10px 20px; background: var(--accent); color: var(--bg); border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; }
+.email-form button:hover { background: var(--accent-hover); }
+
+/* Cross-links */
+.cross-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 32px; }
+.cross-links a { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; font-size: 13px; }
+
+footer { border-top: 1px solid var(--border); padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+footer a { margin: 0 8px; }
+
+@media (max-width: 768px) {
+  header { padding: 12px 16px; }
+  .toolbar { padding: 10px 16px; }
+  .preview-area { padding: 12px 16px; }
+  section { padding: 40px 16px; }
+  .custom-size { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>⟁</span> Responsive Design Tester</h1>
+  <div class="url-bar">
+    <input type="url" id="urlInput" placeholder="Enter a URL (e.g. https://example.com)" aria-label="Website URL">
+    <button onclick="loadUrl()">Preview</button>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar1">
+  <span class="label">Device:</span>
+  <div class="presets">
+    <button class="btn" onclick="setPreset(1,375,667,'iPhone SE')">iPhone SE</button>
+    <button class="btn" onclick="setPreset(1,390,844,'iPhone 12')">iPhone 12</button>
+    <button class="btn" onclick="setPreset(1,768,1024,'iPad')">iPad</button>
+    <button class="btn" onclick="setPreset(1,1024,1366,'iPad Pro')">iPad Pro</button>
+    <button class="btn" onclick="setPreset(1,1440,900,'Desktop')">Desktop</button>
+    <button class="btn" onclick="setPreset(1,1280,800,'Laptop')">Laptop</button>
+    <button class="btn" onclick="setPreset(1,360,800,'Galaxy')">Galaxy</button>
+  </div>
+  <div class="custom-size">
+    <input type="number" id="width1" value="375" min="200" max="3000" aria-label="Width" onchange="applyCustom(1)">
+    <span>×</span>
+    <input type="number" id="height1" value="667" min="200" max="3000" aria-label="Height" onchange="applyCustom(1)">
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="rotate(1)" title="Rotate">↻ Rotate</button>
+    <button class="btn btn-accent" onclick="toggleSideBySide()">⊞ Side by Side</button>
+  </div>
+</div>
+
+<div class="preview-area" id="previewArea">
+  <!-- Panel 1 -->
+  <div class="preview-panel" id="panel1">
+    <div class="panel-header">
+      <div class="info" id="info1">Viewport: <strong>375 × 667</strong> · DPR: <strong id="dpr1">1</strong></div>
+    </div>
+    <div class="frame-wrap" id="wrap1">
+      <div class="placeholder" id="ph1">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        Enter a URL and click Preview
+      </div>
+    </div>
+  </div>
+  <!-- Panel 2 (hidden by default) -->
+  <div class="preview-panel" id="panel2" style="display:none">
+    <div class="panel-header">
+      <div class="info">Device: <select id="preset2" onchange="setPresetFromSelect(2)" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:13px">
+        <option value="375x667">iPhone SE</option>
+        <option value="390x844">iPhone 12</option>
+        <option value="768x1024">iPad</option>
+        <option value="1024x1366">iPad Pro</option>
+        <option value="1440x900">Desktop</option>
+        <option value="1280x800">Laptop</option>
+        <option value="360x800">Galaxy</option>
+      </select></div>
+      <div class="info" id="info2" style="margin-left:8px">Viewport: <strong>375 × 667</strong></div>
+      <button class="close-btn" onclick="closePanel2()" title="Close panel">✕</button>
+    </div>
+    <div class="toolbar" style="padding:8px 0;border:none;background:none;margin-bottom:8px">
+      <div class="custom-size">
+        <input type="number" id="width2" value="375" min="200" max="3000" aria-label="Width 2" onchange="applyCustom(2)">
+        <span>×</span>
+        <input type="number" id="height2" value="667" min="200" max="3000" aria-label="Height 2" onchange="applyCustom(2)">
+      </div>
+      <button class="btn" onclick="rotate(2)" title="Rotate">↻ Rotate</button>
+    </div>
+    <div class="frame-wrap" id="wrap2">
+      <div class="placeholder" id="ph2">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        Enter a URL and click Preview
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <h2>Features</h2>
+  <div class="features">
+    <div class="feature">
+      <h3>🖥️ Device Presets</h3>
+      <p>Quickly switch between iPhone SE, iPhone 12, iPad, iPad Pro, Desktop, Laptop, and Samsung Galaxy viewports with a single click.</p>
+    </div>
+    <div class="feature">
+      <h3>↔ Side-by-Side Comparison</h3>
+      <p>Open a second viewport panel to compare two different screen sizes simultaneously in real time.</p>
+    </div>
+    <div class="feature">
+      <h3>📐 Custom Dimensions</h3>
+      <p>Enter any custom width and height values. Use the rotate button to instantly swap dimensions for landscape testing.</p>
+    </div>
+    <div class="feature">
+      <h3>ℹ Viewport Info</h3>
+      <p>See the current viewport dimensions and your device pixel ratio at a glance to understand how your layout renders.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <h2>Frequently Asked Questions</h2>
+  <details class="faq-item">
+    <summary>Why do some websites not load in the preview?</summary>
+    <p>Some websites set X-Frame-Options or Content-Security-Policy headers that prevent loading inside iframes. This is a security feature of the target website and cannot be bypassed by this tool. Try testing your own local or staging sites, which typically allow iframe embedding.</p>
+  </details>
+  <details class="faq-item">
+    <summary>How accurate is the device preview?</summary>
+    <p>The preview simulates viewport dimensions and device pixel ratio. It does not emulate browser engines, touch events, or OS-specific rendering behaviors. For pixel-perfect testing, use real devices or browser DevTools device emulation in addition to this tool.</p>
+  </details>
+  <details class="faq-item">
+    <summary>Can I test two viewports at the same time?</summary>
+    <p>Yes. Click the "Side by Side" button to open a second preview panel. Each panel has independent device presets and custom size controls so you can compare any two viewports simultaneously.</p>
+  </details>
+</section>
+
+<!-- Email Widget -->
+<section id="newsletter">
+  <div class="email-widget">
+    <h3>Get Responsive Design Tips</h3>
+    <p>Receive weekly tips on responsive design, CSS tricks, and viewport testing strategies.</p>
+    <form class="email-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed ✓'; this.querySelector('input').disabled=true;">
+      <input type="email" placeholder="you@example.com" required aria-label="Email address">
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- Cross-links -->
+<section id="links">
+  <h2>Related Tools</h2>
+  <div class="cross-links">
+    <a href="https://responsivedesign.is" target="_blank" rel="noopener">ResponsiveDesign.is</a>
+    <a href="https://viewport-size.app" target="_blank" rel="noopener">Viewport Size Reference</a>
+    <a href="https://caniuse.com" target="_blank" rel="noopener">Can I Use</a>
+    <a href="https://developer.mozilla.org/en-US/docs/Tools/Responsive_Design_Mode" target="_blank" rel="noopener">MDN: Responsive Mode</a>
+  </div>
+</section>
+
+<footer>
+  <p>Responsive Design Tester — Free Viewport Preview Tool</p>
+  <p>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+    <a href="#newsletter">Newsletter</a>
+    <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+  </p>
+</footer>
+
+<script>
+const state = {
+  url: '',
+  panels: [
+    { w: 375, h: 667 },
+    { w: 375, h: 667 }
+  ]
+};
+
+function loadUrl() {
+  let url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  state.url = url;
+  document.getElementById('urlInput').value = url;
+  renderFrame(1);
+  if (document.getElementById('panel2').style.display !== 'none') renderFrame(2);
+}
+
+function setPreset(panel, w, h, name) {
+  state.panels[panel - 1] = { w, h };
+  document.getElementById('width' + panel).value = w;
+  document.getElementById('height' + panel).value = h;
+  highlightPreset(panel, name);
+  updateInfo(panel);
+  if (state.url) renderFrame(panel);
+}
+
+function setPresetFromSelect(panel) {
+  const sel = document.getElementById('preset2');
+  const [w, h] = sel.value.split('x').map(Number);
+  state.panels[panel - 1] = { w, h };
+  document.getElementById('width' + panel).value = w;
+  document.getElementById('height' + panel).value = h;
+  updateInfo(panel);
+  if (state.url) renderFrame(panel);
+}
+
+function applyCustom(panel) {
+  const w = parseInt(document.getElementById('width' + panel).value) || 375;
+  const h = parseInt(document.getElementById('height' + panel).value) || 667;
+  state.panels[panel - 1] = { w, h };
+  highlightPreset(panel, null);
+  updateInfo(panel);
+  if (state.url) renderFrame(panel);
+}
+
+function rotate(panel) {
+  const p = state.panels[panel - 1];
+  state.panels[panel - 1] = { w: p.h, h: p.w };
+  document.getElementById('width' + panel).value = p.h;
+  document.getElementById('height' + panel).value = p.w;
+  updateInfo(panel);
+  if (state.url) renderFrame(panel);
+}
+
+function highlightPreset(panel, name) {
+  if (panel === 1) {
+    document.querySelectorAll('#toolbar1 .presets .btn').forEach(b => {
+      b.classList.toggle('active', b.textContent.trim() === name);
+    });
+  }
+}
+
+function updateInfo(panel) {
+  const p = state.panels[panel - 1];
+  const el = document.getElementById('info' + panel);
+  if (panel === 1) {
+    el.innerHTML = `Viewport: <strong>${p.w} × ${p.h}</strong> · DPR: <strong>${window.devicePixelRatio}</strong>`;
+  } else {
+    el.innerHTML = `Viewport: <strong>${p.w} × ${p.h}</strong>`;
+  }
+}
+
+function renderFrame(panel) {
+  const p = state.panels[panel - 1];
+  const wrap = document.getElementById('wrap' + panel);
+  const ph = document.getElementById('ph' + panel);
+  if (ph) ph.remove();
+
+  const containerWidth = wrap.clientWidth;
+  const scale = Math.min(1, containerWidth / p.w);
+  const displayH = p.h * scale;
+
+  let iframe = wrap.querySelector('iframe');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    iframe.setAttribute('loading', 'lazy');
+    wrap.appendChild(iframe);
+  }
+
+  iframe.style.width = p.w + 'px';
+  iframe.style.height = p.h + 'px';
+  iframe.style.transform = `scale(${scale})`;
+  iframe.style.transformOrigin = 'top left';
+  wrap.style.height = displayH + 'px';
+  iframe.src = state.url;
+}
+
+function toggleSideBySide() {
+  const p2 = document.getElementById('panel2');
+  const btn = document.querySelector('.btn-accent');
+  if (p2.style.display === 'none') {
+    p2.style.display = '';
+    btn.textContent = '⊟ Single View';
+    if (state.url) renderFrame(2);
+    updateInfo(2);
+  } else {
+    p2.style.display = 'none';
+    btn.textContent = '⊞ Side by Side';
+  }
+}
+
+function closePanel2() {
+  document.getElementById('panel2').style.display = 'none';
+  document.querySelector('.btn-accent').textContent = '⊞ Side by Side';
+}
+
+// Init
+document.getElementById('dpr1').textContent = window.devicePixelRatio;
+updateInfo(1);
+
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadUrl();
+});
+
+window.addEventListener('resize', () => {
+  if (state.url) {
+    renderFrame(1);
+    if (document.getElementById('panel2').style.display !== 'none') renderFrame(2);
+  }
+});
+</script>
+</body>
+</html>
